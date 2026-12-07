@@ -39,7 +39,7 @@
   const markCurrentNavLink = () => {
     const currentPath = window.location.pathname.replace(/\/+$/, "");
 
-    qsa(".nav a, .footer__nav a, .account-nav__link").forEach((link) => {
+    qsa(".nav a, .mobile-menu__panel a, .footer__nav a, .account-nav__link").forEach((link) => {
       const href = link.getAttribute("href");
 
       if (!href || href.startsWith("#")) return;
@@ -159,4 +159,45 @@
   window.addEventListener("graf-lukas:cards-rendered", (event) => {
     applyIconDrivenCardColors(event.detail?.scope || document);
   });
+})();
+
+/* ===== Мобильное меню (бургер) ===== */
+(function () {
+  const burger = document.getElementById("burgerBtn");
+  const menu = document.getElementById("mobileMenu");
+  if (!burger || !menu) return;
+
+  const header = burger.closest(".header");
+  const mq = window.matchMedia("(max-width: 960px)");
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open && header) {
+      menu.style.setProperty("--header-h", header.offsetHeight + "px");
+    }
+  };
+
+  burger.addEventListener("click", () => setOpen(menu.hidden));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      setOpen(false);
+      burger.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (menu.hidden) return;
+    if (burger.contains(event.target)) return;
+    if (!event.target.closest(".mobile-menu__panel") || event.target.closest("a")) {
+      setOpen(false);
+    }
+  });
+
+  const onChange = (event) => { if (!event.matches) setOpen(false); };
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else mq.addListener(onChange);
 })();
